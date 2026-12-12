@@ -23,11 +23,13 @@ public class RobotHardware {
     public DcMotor IntakeMotor = null;
     public DcMotor PollenMotor = null;
     public DcMotor NectorMotor = null;
+    public DcMotor BallPusher = null;
 
     public Servo NectorOpener = null;
     public Servo PollenOpener = null;
     public Servo IntakeRelease = null;
-
+    public Servo IntakeRelease2 = null;
+    public Servo BallMover = null;
     // Create an instance of the sensor
     GoBildaPinpointDriver pinpoint;
 
@@ -39,8 +41,14 @@ public class RobotHardware {
     // Constants
     public double NECTOR_OPEN_VALUE = 0.5;
     public double NECTOR_CLOSED_VALUE = 0.8;
-    public double POLLEN_OPEN_VALUE = 0.5;
-    public double POLLEN_CLOSED_VALUE = 0.8;
+    public double POLLEN_OPEN_VALUE = 0.8;
+    public double POLLEN_CLOSED_VALUE = 0.5;
+    public double NECTER_SPEED = .52;
+    public double POLLEN_SPEED = .48;
+    public double INTAKE_LOCK = .1;
+    public double INTAKE_UNLOCK = .8;
+    public double INTAKE2_UP = 0;
+    public double INTAKE2_DOWN = 1;
 
     /**
      * Initialize all the robot's hardware.
@@ -57,10 +65,15 @@ public class RobotHardware {
         IntakeMotor = myOpMode.hardwareMap.get(DcMotor.class,"IntakeMotor");
         PollenMotor = myOpMode.hardwareMap.get(DcMotor.class,"PollenMotor");
         NectorMotor = myOpMode.hardwareMap.get(DcMotor.class,"NectorMotor");
+        BallPusher = myOpMode.hardwareMap.get(DcMotor.class,"BallPusher");
+
 
         NectorOpener = myOpMode.hardwareMap.get(Servo.class, "NectorOpener");
         PollenOpener = myOpMode.hardwareMap.get(Servo.class, "PollenOpener");
         IntakeRelease = myOpMode.hardwareMap.get(Servo.class, "IntakeRelease");
+        IntakeRelease2 = myOpMode.hardwareMap.get(Servo.class, "IntakeRelease2");
+        BallMover = myOpMode.hardwareMap.get(Servo.class, "BallMover");
+
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
         // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
@@ -69,7 +82,8 @@ public class RobotHardware {
         LeftRearMotor.setDirection(DcMotor.Direction.REVERSE);
         RightRearMotor.setDirection(DcMotor.Direction.FORWARD);
         IntakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        PollenMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        PollenMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+
         // If there are encoders connected, switch to RUN_USING_ENCODER mode for greater accuracy
         LeftFrontMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         RightFrontMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -77,6 +91,11 @@ public class RobotHardware {
         RightRearMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         PollenMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         NectorMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        // Set a couple of servos
+        IntakeRelease.setPosition(INTAKE_LOCK);
+        IntakeRelease2.setPosition(INTAKE2_UP);
+        PollenOpener.setPosition(POLLEN_CLOSED_VALUE);
 
         // Get a reference to the GoBilda odometery sensor and configure it
         pinpoint = myOpMode.hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");

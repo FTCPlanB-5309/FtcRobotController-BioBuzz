@@ -36,6 +36,8 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /*
 
@@ -44,6 +46,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @TeleOp(name="TeleOp", group="Robot")
 public class TeleOpTest extends LinearOpMode {
+    private static final Logger log = LoggerFactory.getLogger(TeleOpTest.class);
 
     // Create a RobotHardware object to be used to access robot hardware.
     // Prefix any hardware functions with "robot." to access this class.
@@ -80,13 +83,15 @@ public class TeleOpTest extends LinearOpMode {
                 robot.IntakeMotor.setPower(0);
 
             if (gamepad2.b) {
-                robot.NectorMotor.setPower(0.52);
-                robot.PollenMotor.setPower(0.60);
+                robot.NectorMotor.setPower(robot.NECTOR_CLOSED_VALUE);
+                robot.PollenMotor.setPower(robot.POLLEN_SPEED);
+                robot.BallPusher.setPower(1);
             }
 
             if (gamepad2.a) {
                 robot.NectorMotor.setPower(0);
                 robot.PollenMotor.setPower(0);
+                robot.BallPusher.setPower(0);
             }
             //this set of code allows us to open the arms causing balls to fall into firing chamber r
             if (gamepad2.right_trigger > 0.5)
@@ -106,6 +111,21 @@ public class TeleOpTest extends LinearOpMode {
 
             if (gamepad2.left_bumper)
                 robot.IntakeRelease.setPosition(0.4);
+
+            if (gamepad2.dpad_up) {
+                robot.IntakeRelease.setPosition(robot.INTAKE_LOCK);
+                robot.IntakeRelease2.setPosition(robot.INTAKE2_UP);
+            }
+
+            if (gamepad2.dpad_down) {
+                robot.IntakeRelease.setPosition(robot.INTAKE_UNLOCK);
+                robot.IntakeRelease2.setPosition(robot.INTAKE2_DOWN);
+            }
+
+            if (gamepad2.dpad_right)
+                robot.BallMover.setPosition(1);
+
+
 //            if (gamepad1.x)
 //                robot.LeftFrontMotor.setPower(.5);
 //            else

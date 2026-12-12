@@ -20,17 +20,16 @@ public class DriveTrain {
     double rfVectorSpeed;
     double rrVectorSpeed;
 
-    double lfTurnSpeed = 0;
-    double lrTurnSpeed = 0;
-    double rfTurnSpeed = 0;
-    double rrTurnSpeed = 0;
+    double lfTurnSpeed;
+    double lrTurnSpeed;
+    double rfTurnSpeed;
+    double rrTurnSpeed;
 
     double lfSpeed;
     double lrSpeed;
     double rfSpeed;
     double rrSpeed;
-
-    double speedFactor;
+    double speedFactor;   // between .07 and 1 as needed
 
     double diff_x;
     double diff_y;
@@ -127,8 +126,7 @@ public class DriveTrain {
     // to the correct alignment.  These speeds are later combined to with the
     // vector speeds to determine actual motor speeds required.
     public void findMotorTurnSpeeds (Target target, Pose2D pos) {
-        double speedFactor;   // between .07 and 1 as needed
-        //diff_h = target.findDifferenceInAngle(pos, target);
+        diff_h = target.findDifferenceInAngle(pos, target);
         if (diff_h < target.tp.angleVarianceAllowed)
             speedFactor = 0;
 
@@ -159,20 +157,23 @@ public class DriveTrain {
     // this method combines the vector and motor speeds.  For now it simply adds them together
     // and assures they fall within the range of the allowed motor speeds -1...1
     private void combineMotorSpeeds() {
-        double lfDenominator = lfVectorSpeed + lfTurnSpeed;
-        double lrDenominator = lrVectorSpeed + lrTurnSpeed;
-        double rfDenominator = rfVectorSpeed + rfTurnSpeed;
-        double rrDenominator = rrVectorSpeed + rrTurnSpeed;
+        double lfDenominator = Math.max(
+                Math.abs(lfVectorSpeed) + Math.abs(lfTurnSpeed), 1);
+        double lrDenominator = Math.max(
+                Math.abs(lrVectorSpeed) + Math.abs(lrTurnSpeed), 1);
+        double rrDenominator = Math.max(
+                Math.abs(rrVectorSpeed) + Math.abs(rrTurnSpeed), 1);
+        double rfDenominator = Math.max(
+                Math.abs(rfVectorSpeed) + Math.abs(rfTurnSpeed), 1);
 
-        lfSpeed = lfVectorSpeed + lfTurnSpeed;
-        lrSpeed = lrVectorSpeed + lrTurnSpeed;
-        rfSpeed = rfVectorSpeed + rfTurnSpeed;
-        rrSpeed = rrVectorSpeed + rrTurnSpeed;
+        double lDenominator = Math.max(lfDenominator, lrDenominator);
+        double rDenominator = Math.max(rfDenominator, rrDenominator);
+        double denominator = Math.max(lDenominator, rDenominator);
 
-//        lfSpeed = lfVectorSpeed/lfDenominator + lfTurnSpeed/lfDenominator;
-//        lrSpeed = lrVectorSpeed/lrDenominator + lrTurnSpeed/lrDenominator;
-//        rfSpeed = rfVectorSpeed/rfDenominator + rfTurnSpeed/rfDenominator;
-//        rrSpeed = rrVectorSpeed/rrDenominator + rrTurnSpeed/rrDenominator;
+        lfSpeed = (lfVectorSpeed + lfTurnSpeed) / denominator;
+        lrSpeed = (lrVectorSpeed + lrTurnSpeed) / denominator;
+        rfSpeed = (rfVectorSpeed + rfTurnSpeed) / denominator;
+        rrSpeed = (rrVectorSpeed + rrTurnSpeed) / denominator;
     }
 
     // This method checks to status of the goTo command...Time, x, y, and angle
@@ -201,43 +202,25 @@ public class DriveTrain {
         telemetry.update();
 
         while ( moveCode == MoveCode.NotDone && opMode.opModeIsActive()) {
-            //Thread.sleep(1000);
             findMotorVectorSpeed(atarget, pos);  // straight line motor speeds
-
-//
-//            //findMotorTurnSpeeds(atarget, pos);   // find turn motor speeds
+            findMotorTurnSpeeds(atarget, pos);   // find turn motor speeds
             combineMotorSpeeds();
-//            telemetry.addData("Vector Speeds: ","lfv: %.2f, rfV: %.2f, lrv: %.2f, rrV: %.2f",
-//                    lfSpeed, rfSpeed,lrSpeed,rrSpeed);
-//            telemetry.update();
-//            Thread.sleep(1000);
             turnMotorsOn();
             robot.pinpoint.update();   // Get the current position of the Robot
             pos = robot.pinpoint.getPosition();
-//
-//            // get the status of the move (position and time)
+
+            // get the status of the move (position and time)
             moveCode = goToStatus(runtime.seconds(), atarget, pos);
-            telemetry.addData("distanceToTarget", distanceToTarget);
-            telemetry.update();
-            Thread.sleep(100);
         }
         pos = robot.pinpoint.getPosition();
 
-        telemetry.addData("MoveCode", moveCode);
-        telemetry.addData("pos: ","fl: %.2f, fr: %.2f, rr: %.2f, lr: %.2f",
-                lfVectorSpeed,
-                rfVectorSpeed,
-                rrVectorSpeed,
-                lrVectorSpeed);
-        telemetry.addData("pos: ","x: %.2f, y: %.2f, h: %.2f",
-                pos.getX(DistanceUnit.CM),
-                pos.getY(DistanceUnit.CM),
-                pos.getHeading(AngleUnit.DEGREES));
-        telemetry.addData("Move Code", moveCode);
-        telemetry.update();
 
         stop();  // we ran out of time or we are at the desired location
-        Thread.sleep(5000);
         return moveCode;
     }
+//        telemetry.addData("pos: ","fl: %.2f, fr: %.2f, rr: %.2f, lr: %.2f",
+//                lfVectorSpeed,
+//                rfVectorSpeed,
+//                rrVectorSpeed,
+//                lrVectorSpeed);
 }

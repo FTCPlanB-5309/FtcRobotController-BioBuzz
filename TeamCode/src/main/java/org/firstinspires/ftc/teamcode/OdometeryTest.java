@@ -16,11 +16,11 @@ public class OdometeryTest extends LinearOpMode {
 
     RobotHardware robot       = new RobotHardware(this);
     // This is a list of targets
-    TargetProfile way_point = new TargetProfile(.5,.08,5,3, 5, 3);
+    TargetProfile way_point = new TargetProfile(.5,.08,5,3, 10, 3);
 
     // List of Targets
-    Target firstTarget = new Target(-30, -15, 0, way_point);
-    Target secondTarget = new Target(20, -20, -45, way_point);
+    Target firstTarget = new Target(30, 15, 30, way_point);
+    Target secondTarget = new Target(0, 0, 0, way_point);
 
 
     // This is a list of Target Profiles that can be used to modify the way the robot
@@ -42,6 +42,8 @@ public class OdometeryTest extends LinearOpMode {
 //        telemetry.update();
 
         driveTrain.moveTo(firstTarget);
+        driveTrain.moveTo(secondTarget);
+
         Thread.sleep(30000);
         //moveCode = driveTrain.goTo(secondTarget);
     }
